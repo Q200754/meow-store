@@ -23,7 +23,7 @@ const AdminPortal = {
     } catch (_) { this.isAuthenticated = false; }
   },
 
-  openAuthModal() {
+  async openAuthModal() {\n    await this.checkSession();
     if (this.isAuthenticated) {
       this.openAdminDashboard();
       return;
@@ -671,7 +671,7 @@ const AdminPortal = {
     this.switchTab('form');
   },
 
-  saveProduct(e) {
+  async saveProduct(e) {
     if (e) e.preventDefault();
 
     const code = document.getElementById('prodCode').value.trim();
