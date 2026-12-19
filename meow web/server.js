@@ -79,24 +79,24 @@ async function initializeDatabase() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `);
+  const seed = loadDefaults();
   const count = await pool.query('SELECT COUNT(*)::int AS count FROM meow_products');
-  if (count.rows[0].count === 0) {
-    const seed = loadDefaults();
-    const client = await pool.connect();
-    try {
-      await client.query('BEGIN');
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    if (count.rows[0].count === 0) {
       for (const product of seed.products) {
         await client.query('INSERT INTO meow_products (id, data) VALUES ($1, $2::jsonb) ON CONFLICT (id) DO NOTHING', [product.id, JSON.stringify(product)]);
       }
-      const settings = { ...seed.settings };
-      delete settings.adminPin;
-      await client.query('INSERT INTO meow_settings (id, data) VALUES (1, $1::jsonb) ON CONFLICT (id) DO NOTHING', [JSON.stringify(settings)]);
-      await client.query('COMMIT');
-    } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    } finally { client.release(); }
-  }
+    }
+    const settings = { ...seed.settings };
+    delete settings.adminPin;
+    await client.query('INSERT INTO meow_settings (id, data) VALUES (1, $1::jsonb) ON CONFLICT (id) DO NOTHING', [JSON.stringify(settings)]);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally { client.release(); }
 }
 
 app.get('/api/bootstrap', async (_req, res, next) => {
