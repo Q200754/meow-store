@@ -1167,3 +1167,6 @@ input, select, textarea {
 
 /* Keep the admin dialog open while adding/editing a product. */
 #adminDashboardModal.product-form-locked .modal-close-btn{display:none!important;pointer-events:none!important}
+
+/* Keep the admin dashboard locked for the whole authenticated session. */
+#adminDashboardModal.admin-session-locked .modal-close-btn{display:none!important;pointer-events:none!important}
