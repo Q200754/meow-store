@@ -11,79 +11,19 @@ const Store = {
   sortBy: 'featured',
   activeProduct: null,
 
-  // Initialize store with localStorage persistence
-  init() {
-    // Check if user previously had 1st hand demo data, replace with 2nd hand data if necessary
-    const savedProducts = localStorage.getItem('meow_products');
-    if (savedProducts) {
-      try {
-        const parsed = JSON.parse(savedProducts);
-        // If old data had colors array instead of color string, reset to 2nd hand data
-        if (parsed.length > 0 && Array.isArray(parsed[0].colors)) {
-          this.products = [...DEFAULT_PRODUCTS];
-          this.saveProducts();
-        } else {
-          // Normalize condition ratings to ~...%/100% format if old /10 format is detected
-          let hasMigrated = false;
-          this.products = parsed.map(p => {
-            let updated = { ...p };
-            if (updated.condition && updated.condition.includes('/10') && !updated.condition.includes('/100%')) {
-              updated.condition = updated.condition
-                .replace(/9\.5\/10/g, '~95%/100%')
-                .replace(/9\.0\/10/g, '~90%/100%')
-                .replace(/9\/10/g, '~90%/100%')
-                .replace(/8\.5\/10/g, '~85%/100%')
-                .replace(/8\/10/g, '~80%/100%')
-                .replace(/10\/10/g, '~100%/100%');
-              hasMigrated = true;
-            }
-            if (Array.isArray(updated.details)) {
-              updated.details = updated.details.map(d => {
-                if (typeof d === 'string' && d.includes('/10') && !d.includes('/100%')) {
-                  hasMigrated = true;
-                  return d.replace(/9\.5\/10/g, '~95%/100%')
-                          .replace(/9\.0\/10/g, '~90%/100%')
-                          .replace(/9\/10/g, '~90%/100%')
-                          .replace(/8\.5\/10/g, '~85%/100%')
-                          .replace(/8\/10/g, '~80%/100%')
-                          .replace(/10\/10/g, '~100%/100%');
-                }
-                return d;
-              });
-            }
-            return updated;
-          });
-          if (hasMigrated) {
-            this.saveProducts();
-          }
-        }
-      } catch (e) {
-        this.products = [...DEFAULT_PRODUCTS];
-      }
-    } else {
-      this.products = [...DEFAULT_PRODUCTS];
-      this.saveProducts();
-    }
-
-    const savedSettings = localStorage.getItem('meow_settings');
-    if (savedSettings) {
-      try {
-        this.settings = JSON.parse(savedSettings);
-        if (!this.settings.instagramHandle || this.settings.instagramHandle === 'meow.studio.th') {
-          this.settings.instagramHandle = DEFAULT_SHOP_SETTINGS.instagramHandle;
-          this.settings.instagramUrl = DEFAULT_SHOP_SETTINGS.instagramUrl;
-          this.saveSettings();
-        }
-        if (this.settings.announcementText && this.settings.announcementText.includes('9/10+')) {
-          this.settings.announcementText = this.settings.announcementText.replace('9/10+', '~90%+/100%');
-          this.saveSettings();
-        }
-      } catch (e) {
-        this.settings = { ...DEFAULT_SHOP_SETTINGS };
-      }
-    } else {
+  // Load shared catalog and settings from the server-backed cloud database.
+  async init() {
+    try {
+      const response = await fetch('/api/bootstrap', { credentials: 'same-origin', cache: 'no-store' });
+      if (!response.ok) throw new Error('โหลดข้อมูลร้านค้าไม่สำเร็จ');
+      const data = await response.json();
+      this.products = Array.isArray(data.products) ? data.products : [];
+      this.settings = data.settings || {};
+    } catch (error) {
+      console.error(error);
+      showToast('⚠️ เชื่อมต่อฐานข้อมูลไม่ได้ กรุณารีเฟรชหรือตรวจสอบเซิร์ฟเวอร์');
+      this.products = [];
       this.settings = { ...DEFAULT_SHOP_SETTINGS };
-      this.saveSettings();
     }
 
     this.applyShopSettings();
@@ -94,13 +34,30 @@ const Store = {
     this.checkUrlParams();
   },
 
-  saveProducts() {
-    localStorage.setItem('meow_products', JSON.stringify(this.products));
+  async saveProducts() {
+    const response = await fetch('/api/products', {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ products: this.products })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'บันทึกสินค้าไม่สำเร็จ');
+    return data;
   },
 
-  saveSettings() {
-    localStorage.setItem('meow_settings', JSON.stringify(this.settings));
+  async saveSettings() {
+    const response = await fetch('/api/settings', {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ settings: this.settings })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'บันทึกการตั้งค่าไม่สำเร็จ');
+    this.settings = data.settings || this.settings;
     this.applyShopSettings();
+    return data;
   },
 
   applyShopSettings() {
