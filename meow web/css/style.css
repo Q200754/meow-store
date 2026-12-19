@@ -1164,3 +1164,6 @@ input, select, textarea {
  #adminDashboardModal .admin-table tbody tr.admin-table-row td{padding:13px 10px!important}
  #adminDashboardModal .admin-table .admin-actions{min-width:190px}
 }
+
+/* Keep the admin dialog open while adding/editing a product. */
+#adminDashboardModal.product-form-locked .modal-close-btn{display:none!important;pointer-events:none!important}
