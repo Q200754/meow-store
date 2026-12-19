@@ -15,6 +15,14 @@ const AdminPortal = {
   // ------------------------------------------------------------------------
   // AUTHENTICATION & SESSION
   // ------------------------------------------------------------------------
+  async checkSession() {
+    try {
+      const response = await fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' });
+      const data = await response.json();
+      this.isAuthenticated = response.ok && data.authenticated === true;
+    } catch (_) { this.isAuthenticated = false; }
+  },
+
   openAuthModal() {
     if (this.isAuthenticated) {
       this.openAdminDashboard();
@@ -36,29 +44,38 @@ const AdminPortal = {
     if (modal) modal.classList.remove('open');
   },
 
-  verifyPin() {
+  async verifyPin() {
     const input = document.getElementById('adminPinInput');
-    const enteredPin = input ? input.value.trim() : '';
-    const currentPin = Store.settings.adminPin || '8888';
-
-    if (enteredPin === currentPin) {
+    const username = document.getElementById('adminUsernameInput');
+    const password = input ? input.value : '';
+    const user = username ? username.value.trim() : '';
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: user, password })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'เข้าสู่ระบบไม่สำเร็จ');
       this.isAuthenticated = true;
       this.closeAuthModal();
       this.openAdminDashboard();
-      showToast('🔓 เข้าสู่ระบบจัดการร้านเสื้อผ้ามือสองแล้ว');
-    } else {
-      showToast('❌ รหัส PIN ไม่ถูกต้อง (ค่าเริ่มต้นคือ 8888)');
-      if (input) {
-        input.value = '';
-        input.focus();
-      }
+      showToast('🔓 เข้าสู่ระบบแอดมินแล้ว');
+    } catch (error) {
+      showToast('❌ ' + error.message);
+      if (input) { input.value = ''; input.focus(); }
     }
   },
 
-  logout() {
-    this.isAuthenticated = false;
-    this.closeAdmin();
-    showToast('🔒 ล็อคและออกจากระบบจัดการหลังบ้านแล้ว');
+  async logout() {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } finally {
+      this.isAuthenticated = false;
+      this.closeAdmin();
+      showToast('🔒 ออกจากระบบแล้ว');
+    }
   },
 
   // ------------------------------------------------------------------------
@@ -751,7 +768,12 @@ const AdminPortal = {
       showToast(`🎉 เพิ่มสินค้ามือสอง "${name}" เรียบร้อยแล้ว`);
     }
 
-    Store.saveProducts();
+    try {
+      await Store.saveProducts();
+    } catch (error) {
+      showToast('❌ ' + error.message);
+      return;
+    }
     Store.renderCategories();
     Store.renderProducts();
     Store.renderFeaturedSections();
@@ -764,8 +786,20 @@ const AdminPortal = {
     if (!prod) return;
 
     if (confirm(`ต้องการลบสินค้ามือสอง "${prod.name}" (${prod.code}) ออกจากระบบหรือไม่?`)) {
+      const previousProducts = Store.products;
       Store.products = Store.products.filter(p => p.id !== id);
-      Store.saveProducts();
+      Store.saveProducts().then(() => {
+        Store.renderCategories();
+        Store.renderProducts();
+        Store.renderFeaturedSections();
+        this.renderAdminProducts();
+        showToast(`🗑️ ลบสินค้า "${prod.name}" เรียบร้อยแล้ว`);
+      }).catch(error => {
+        Store.products = previousProducts;
+        showToast('❌ ' + error.message);
+        this.renderAdminProducts();
+      });
+      return;
       Store.renderCategories();
       Store.renderProducts();
       Store.renderFeaturedSections();
@@ -783,7 +817,8 @@ const AdminPortal = {
     document.getElementById('settingLineId').value = Store.settings.lineId || '';
     document.getElementById('settingAnnouncement').value = Store.settings.announcementText || '';
     document.getElementById('settingCurrency').value = Store.settings.currency || '฿';
-    document.getElementById('settingPin').value = Store.settings.adminPin || '8888';
+    const pinInput = document.getElementById('settingPin');
+    if (pinInput) pinInput.value = '';
   },
 
   saveShopSettings(e) {
@@ -794,7 +829,7 @@ const AdminPortal = {
     const lineId = document.getElementById('settingLineId').value.trim();
     const announcementText = document.getElementById('settingAnnouncement').value.trim();
     const currency = document.getElementById('settingCurrency').value.trim();
-    const adminPin = document.getElementById('settingPin').value.trim();
+    // Admin credentials are managed only through server environment variables.
 
     if (!shopName || !instagramHandle) {
       showToast('⚠️ กรุณาระบุชื่อร้านและบัญชี Instagram');
@@ -812,8 +847,7 @@ const AdminPortal = {
       instagramUrl,
       lineId,
       announcementText,
-      currency,
-      adminPin: adminPin || '8888'
+      currency
     };
 
     Store.saveSettings();
@@ -826,14 +860,15 @@ const AdminPortal = {
     if (confirm('⚠️ ยืนยันการรีเซ็ตสินค้าตัวอย่างทั้งหมดกลับเป็นค่าเริ่มต้น? (ข้อมูลที่เพิ่มเองจะถูกล้าง)')) {
       Store.products = [...DEFAULT_PRODUCTS];
       Store.settings = { ...DEFAULT_SHOP_SETTINGS };
-      Store.saveProducts();
-      Store.saveSettings();
-      this.resetAllFilters();
-      this.loadSettingsForm();
-      Store.renderCategories();
-      Store.renderProducts();
-      Store.renderFeaturedSections();
-      showToast('🔄 รีเซ็ตข้อมูลสินค้าเริ่มต้นเรียบร้อยแล้ว');
+      delete Store.settings.adminPin;
+      Promise.all([Store.saveProducts(), Store.saveSettings()]).then(() => {
+        this.resetAllFilters();
+        this.loadSettingsForm();
+        Store.renderCategories();
+        Store.renderProducts();
+        Store.renderFeaturedSections();
+        showToast('🔄 รีเซ็ตข้อมูลสินค้าเริ่มต้นเรียบร้อยแล้ว');
+      }).catch(error => showToast('❌ ' + error.message));
     }
   }
 };
