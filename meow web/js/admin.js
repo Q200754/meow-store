@@ -85,6 +85,7 @@ const AdminPortal = {
   openAdminDashboard() {
     this.isProductFormLocked = false;
     const modal = document.getElementById('adminDashboardModal');
+    modal?.classList.remove('product-form-locked');
     if (modal) {
       modal.classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -110,6 +111,7 @@ const AdminPortal = {
 
   returnToProducts() {
     this.isProductFormLocked = false;
+    document.getElementById('adminDashboardModal')?.classList.remove('product-form-locked');
     this.switchTab('products');
   },
 
@@ -627,6 +629,7 @@ const AdminPortal = {
   // ------------------------------------------------------------------------
   openAddProduct() {
     this.isProductFormLocked = true;
+    document.getElementById('adminDashboardModal')?.classList.add('product-form-locked');
     this.editingProductId = null;
     const form = document.getElementById('productForm');
     const title = document.getElementById('productFormTitle');
@@ -654,6 +657,7 @@ const AdminPortal = {
     if (!product) return;
 
     this.isProductFormLocked = true;
+    document.getElementById('adminDashboardModal')?.classList.add('product-form-locked');
     this.editingProductId = id;
     const title = document.getElementById('productFormTitle');
     const submitBtn = document.getElementById('productFormSubmitBtn');
