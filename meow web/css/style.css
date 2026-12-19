@@ -1134,3 +1134,33 @@ input, select, textarea {
  #adminDashboardModal .form-header-bar{align-items:flex-start!important;flex-direction:column!important}
  #adminDashboardModal .form-sticky-footer{bottom:-20px!important;margin:0 -16px -20px!important;padding:13px 16px!important}
 }
+
+
+/* Color accents for product table cells and controls */
+#adminDashboardModal .admin-table tbody tr.admin-table-row td{padding:16px 13px!important;vertical-align:middle!important}
+#adminDashboardModal .admin-table tbody tr.admin-table-row:hover td{background:#fff9fb!important}
+#adminDashboardModal .admin-table .admin-sku-chip{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border:1px solid #f4d9e2;border-radius:8px;background:#fff3f7;color:#bd5273;font-size:11px;font-weight:800;letter-spacing:.02em}
+#adminDashboardModal .admin-table .category-pill-tag{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:7px 11px;border:1px solid #f2dce4;border-radius:999px;background:#fff2f6;color:#bd5273;font-size:11px;font-weight:700;white-space:nowrap}
+#adminDashboardModal .admin-table td:nth-child(5)>div{display:inline-flex!important;min-width:92px;flex-direction:column!important;gap:3px;padding:8px 11px;border:1px solid #f2e7d7;border-radius:10px;background:#fffaf1}
+#adminDashboardModal .admin-table .admin-price-text{color:#9a6b2d!important;font-size:13px!important;font-weight:800!important}
+#adminDashboardModal .admin-table .admin-price-orig{color:#a49aa0!important;font-size:11px!important;text-decoration:line-through}
+#adminDashboardModal .admin-table .stock-pill{display:inline-flex!important;align-items:center!important;gap:7px!important;padding:7px 11px!important;border:1px solid transparent!important;border-radius:999px!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important}
+#adminDashboardModal .admin-table .stock-pill.in-stock{border-color:#ccebdc!important;background:#effaf4!important;color:#27865f!important}
+#adminDashboardModal .admin-table .stock-pill.sold{border-color:#f3d2d8!important;background:#fff1f3!important;color:#c24f68!important}
+#adminDashboardModal .admin-table .stock-pill-dot{width:7px!important;height:7px!important;border-radius:50%!important;background:currentColor!important;box-shadow:0 0 0 3px rgba(39,134,95,.09)}
+#adminDashboardModal .admin-table .stock-pill.sold .stock-pill-dot{box-shadow:0 0 0 3px rgba(194,79,104,.09)}
+#adminDashboardModal .admin-table .admin-actions{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:wrap!important}
+#adminDashboardModal .admin-table .admin-actions .btn-admin-sm{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:32px!important;padding:6px 10px!important;border:1px solid transparent!important;border-radius:8px!important;font-size:10px!important;font-weight:700!important;white-space:nowrap!important;transition:background .18s,border-color .18s,transform .18s!important}
+#adminDashboardModal .admin-table .admin-actions .btn-stock-toggle{border-color:#f2dce4!important;background:#fff5f7!important;color:#bd5273!important}
+#adminDashboardModal .admin-table .admin-actions .btn-stock-toggle:hover{border-color:#e9b7c7!important;background:#ffeaf0!important}
+#adminDashboardModal .admin-table .admin-actions .btn-edit{border-color:#dce8f8!important;background:#f2f7ff!important;color:#4775b9!important}
+#adminDashboardModal .admin-table .admin-actions .btn-edit:hover{border-color:#bfd3f1!important;background:#e8f1ff!important}
+#adminDashboardModal .admin-table .admin-actions .btn-delete{border-color:#f2d8d8!important;background:#fff5f4!important;color:#c45c58!important}
+#adminDashboardModal .admin-table .admin-actions .btn-delete:hover{border-color:#eab8b6!important;background:#ffebe9!important}
+#adminDashboardModal .admin-table tr.is-sold-row td{background:#fffdfd!important}
+#adminDashboardModal .admin-table tr.is-sold-row .admin-prod-name{color:#898188!important}
+#adminDashboardModal .admin-table tr.is-sold-row .category-pill-tag{border-color:#ece6e9!important;background:#f7f5f6!important;color:#888087!important}
+@media(max-width:800px){
+ #adminDashboardModal .admin-table tbody tr.admin-table-row td{padding:13px 10px!important}
+ #adminDashboardModal .admin-table .admin-actions{min-width:190px}
+}
