@@ -807,11 +807,6 @@ const AdminPortal = {
         this.renderAdminProducts();
       });
       return;
-      Store.renderCategories();
-      Store.renderProducts();
-      Store.renderFeaturedSections();
-      this.renderAdminProducts();
-      showToast(`🗑️ ลบสินค้า "${prod.name}" เรียบร้อยแล้ว`);
     }
   },
 
@@ -828,7 +823,7 @@ const AdminPortal = {
     if (pinInput) pinInput.value = '';
   },
 
-  saveShopSettings(e) {
+  async saveShopSettings(e) {
     if (e) e.preventDefault();
 
     const shopName = document.getElementById('settingShopName').value.trim();
@@ -857,10 +852,14 @@ const AdminPortal = {
       currency
     };
 
-    Store.saveSettings();
-    Store.renderProducts();
-    Store.renderFeaturedSections();
-    showToast('✨ บันทึกการตั้งค่าร้านค้าเรียบร้อยแล้ว');
+    try {
+      await Store.saveSettings();
+      Store.renderProducts();
+      Store.renderFeaturedSections();
+      showToast('✨ บันทึกการตั้งค่าร้านค้าเรียบร้อยแล้ว');
+    } catch (error) {
+      showToast('❌ ' + error.message);
+    }
   },
 
   resetToDefaultCatalog() {
