@@ -307,14 +307,21 @@ const AdminPortal = {
     `).join('');
   },
 
-  quickToggleStock(id) {
+  async quickToggleStock(id) {
     const product = Store.products.find(p => p.id === id);
     if (!product) return;
 
     product.inStock = !product.inStock;
     product.stockCount = product.inStock ? 1 : 0;
 
-    Store.saveProducts();
+    try {
+      await Store.saveProducts();
+    } catch (error) {
+      product.inStock = !product.inStock;
+      product.stockCount = product.inStock ? 1 : 0;
+      showToast('❌ ' + error.message);
+      return;
+    }
     Store.renderProducts();
     Store.renderFeaturedSections();
     this.renderAdminProducts();
