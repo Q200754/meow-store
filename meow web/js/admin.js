@@ -83,6 +83,7 @@ const AdminPortal = {
   // DASHBOARD & TABS
   // ------------------------------------------------------------------------
   openAdminDashboard() {
+    this.isProductFormLocked = false;
     const modal = document.getElementById('adminDashboardModal');
     if (modal) {
       modal.classList.add('open');
@@ -107,13 +108,16 @@ const AdminPortal = {
     this.editingProductId = null;
   },
 
+  returnToProducts() {
+    this.isProductFormLocked = false;
+    this.switchTab('products');
+  },
+
   switchTab(tabName) {
-    if (this.isProductFormLocked && tabName !== 'products' && tabName !== 'form') {
+    if (this.isProductFormLocked && tabName !== 'form') {
       showToast('ขณะเพิ่มหรือแก้ไขสินค้า กรุณากด “กลับไปหน้ารายการสินค้า” ก่อน');
       return;
     }
-    if (tabName === 'products') this.isProductFormLocked = false;
-
     const tabs = document.querySelectorAll('.admin-tab-btn');
     const contents = document.querySelectorAll('.admin-tab-content');
 
@@ -798,7 +802,7 @@ const AdminPortal = {
     Store.renderProducts();
     Store.renderFeaturedSections();
 
-    this.switchTab('products');
+    showToast('บันทึกเรียบร้อยแล้ว กรุณากด “กลับไปหน้ารายการสินค้า” เพื่อออกจากหน้าแก้ไข');
   },
 
   deleteProduct(id) {
