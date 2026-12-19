@@ -54,10 +54,13 @@ function loadDefaults() {
 function normalizeProductImages(product) {
   const fallback = 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1000&q=80';
   const images = Array.isArray(product.images) ? product.images : [];
+  // Do not send local paths or embedded base64 images in the bootstrap response.
+  // Large data URLs can make every page load extremely slow or freeze the browser.
   const safeImages = images.filter(image =>
     typeof image === 'string' &&
     !/^file:/i.test(image.trim()) &&
-    !/^javascript:/i.test(image.trim())
+    !/^javascript:/i.test(image.trim()) &&
+    !/^data:image\//i.test(image.trim())
   );
   return { ...product, images: safeImages.length ? safeImages : [fallback] };
 }
