@@ -95,6 +95,10 @@ const AdminPortal = {
   },
 
   closeAdmin() {
+    if (this.isProductFormLocked) {
+      showToast('กรุณากด “กลับไปหน้ารายการสินค้า” ก่อนปิดหน้าต่าง');
+      return;
+    }
     const modal = document.getElementById('adminDashboardModal');
     if (modal) {
       modal.classList.remove('open');
@@ -104,6 +108,12 @@ const AdminPortal = {
   },
 
   switchTab(tabName) {
+    if (this.isProductFormLocked && tabName !== 'products') {
+      showToast('ขณะเพิ่มหรือแก้ไขสินค้า กรุณากด “กลับไปหน้ารายการสินค้า” ก่อน');
+      return;
+    }
+    if (tabName === 'products') this.isProductFormLocked = false;
+
     const tabs = document.querySelectorAll('.admin-tab-btn');
     const contents = document.querySelectorAll('.admin-tab-content');
 
@@ -612,6 +622,7 @@ const AdminPortal = {
   // ADD & EDIT PRODUCT FORM
   // ------------------------------------------------------------------------
   openAddProduct() {
+    this.isProductFormLocked = true;
     this.editingProductId = null;
     const form = document.getElementById('productForm');
     const title = document.getElementById('productFormTitle');
@@ -638,6 +649,7 @@ const AdminPortal = {
     const product = Store.products.find(p => p.id === id);
     if (!product) return;
 
+    this.isProductFormLocked = true;
     this.editingProductId = id;
     const title = document.getElementById('productFormTitle');
     const submitBtn = document.getElementById('productFormSubmitBtn');
