@@ -2,12 +2,28 @@
   "name": "meow-pastel-streetwear",
   "version": "1.0.0",
   "description": "Minimal Fashion Store with Pastel Pink Aesthetic & Instagram Order Integration",
-  "main": "index.html",
+  "main": "server.js",
   "scripts": {
-    "start": "npx -y serve . -l 3000",
-    "dev": "npx -y serve . -l 3000"
+    "start": "node server.js",
+    "dev": "node server.js"
   },
-  "keywords": ["fashion", "streetwear", "minimal", "pastel", "instagram-shop"],
+  "keywords": [
+    "fashion",
+    "streetwear",
+    "minimal",
+    "pastel",
+    "instagram-shop"
+  ],
   "author": "Antigravity",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "pg": "^8.13.1"
+  }
 }
