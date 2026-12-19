@@ -108,7 +108,7 @@ const AdminPortal = {
   },
 
   switchTab(tabName) {
-    if (this.isProductFormLocked && tabName !== 'products') {
+    if (this.isProductFormLocked && tabName !== 'products' && tabName !== 'form') {
       showToast('ขณะเพิ่มหรือแก้ไขสินค้า กรุณากด “กลับไปหน้ารายการสินค้า” ก่อน');
       return;
     }
