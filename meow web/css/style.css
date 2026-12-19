@@ -1035,3 +1035,39 @@ input, select, textarea {
 .btn-admin-logout{color:var(--pink-600);background:var(--pink-50);border:1px solid var(--pink-200)}
 .admin-tab-content{min-width:0}
 @media(max-width:640px){.modal-overlay{padding:.5rem;align-items:flex-end}.modal-container{padding:1.5rem 1rem;border-radius:20px 20px 12px 12px;max-height:94vh}.admin-modal-container{padding:1.25rem .8rem}.admin-header{flex-direction:column}}
+
+
+/* Admin UI polish */
+#adminDashboardModal .admin-modal-container{width:min(1240px,calc(100vw - 48px));max-height:92vh;padding:30px 34px;background:#fff;border:1px solid #f1e7ea;border-radius:24px;box-shadow:0 28px 90px rgba(30,18,24,.22)}
+#adminDashboardModal .admin-header{align-items:center;padding:4px 48px 22px 0;border-bottom:1px solid #f1e9ec}
+#adminDashboardModal .admin-portal-title{font-size:24px;font-weight:800;letter-spacing:-.04em}
+#adminDashboardModal .admin-tabs{gap:6px;margin:20px 0 22px;padding:5px;background:#faf7f8;border:1px solid #f1e9ec;border-radius:13px}
+#adminDashboardModal .admin-tab-btn{padding:11px 15px;border:0;border-radius:9px;color:#77717a;font-size:12px;font-weight:700}
+#adminDashboardModal .admin-tab-btn.active{background:#fff;color:#d43964;box-shadow:0 2px 8px rgba(30,18,24,.07)}
+#adminDashboardModal .admin-stats-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 22px}
+#adminDashboardModal .admin-stat-card{min-height:112px;padding:17px 18px;border:1px solid #f0eaed;border-radius:15px;background:#fdfafb}
+#adminDashboardModal .admin-stat-card h3,#adminDashboardModal .admin-stat-card strong{margin-top:5px;font-size:25px;font-weight:800}
+#adminDashboardModal .admin-table-wrap{border-color:#eee8eb;border-radius:14px}
+#adminDashboardModal .admin-table th{padding:13px 14px;background:#faf8f9;color:#827982;font-size:10px;font-weight:800}
+#adminDashboardModal .admin-table td{padding:14px;font-size:12px;vertical-align:middle}
+#adminDashboardModal .form-header-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 20px;padding:18px 20px;border:1px solid #f1e7eb;border-radius:15px;background:#fff8fa}
+#adminDashboardModal #productForm{display:grid;gap:18px}
+#adminDashboardModal .form-section-card{padding:22px 24px;border:1px solid #eee8eb;border-radius:16px;background:#fff;box-shadow:0 3px 14px rgba(30,18,24,.025)}
+#adminDashboardModal .form-section-header{display:flex;align-items:center;gap:13px;margin-bottom:20px;padding-bottom:15px;border-bottom:1px solid #f2edef}
+#adminDashboardModal .form-section-num{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:#fcebf0;color:#d43964;font-size:13px;font-weight:800}
+#adminDashboardModal .form-section-title{font-size:15px;font-weight:800}
+#adminDashboardModal .form-section-sub{margin-top:3px;color:#99919a;font-size:11px}
+#adminDashboardModal .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 20px}
+#adminDashboardModal .form-group{display:flex;min-width:0;flex-direction:column;gap:7px}
+#adminDashboardModal .form-group.full{grid-column:1/-1}
+#adminDashboardModal .form-label{color:#4b454c;font-size:12px;font-weight:700}
+#adminDashboardModal .form-control{width:100%;min-height:45px;padding:10px 13px;border:1px solid #e8e1e5;border-radius:10px;background:#fff;color:#252126;font-size:13px}
+#adminDashboardModal .form-control:focus{border-color:#e88ba5;box-shadow:0 0 0 3px rgba(232,93,131,.10)}
+#adminDashboardModal .form-hint{color:#a39ba2;font-size:10px}
+#adminDashboardModal .input-with-prefix{position:relative}
+#adminDashboardModal .input-prefix{position:absolute;top:50%;left:13px;transform:translateY(-50%);color:#9b9299}
+#adminDashboardModal .input-with-prefix .form-control{padding-left:34px}
+#adminDashboardModal .form-checkboxes-bar{display:flex;flex-wrap:wrap;gap:10px;padding:13px 15px;border-radius:11px;background:#fcf8fa}
+#adminDashboardModal .form-check-label{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600}
+#adminDashboardModal .form-check-label input{accent-color:#df6688;width:15px;height:15px}
+@media(max-width:800px){#adminDashboardModal .admin-modal-container{width:calc(100vw - 16px);padding:20px 16px}#adminDashboardModal .admin-stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}#adminDashboardModal .admin-header{align-items:flex-start;flex-direction:column}#adminDashboardModal .admin-tabs{overflow-x:auto;flex-wrap:nowrap}#adminDashboardModal .admin-tab-btn{white-space:nowrap}#adminDashboardModal .form-grid{grid-template-columns:1fr}#adminDashboardModal .form-header-bar{align-items:flex-start;flex-direction:column}}
