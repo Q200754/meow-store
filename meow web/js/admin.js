@@ -23,7 +23,8 @@ const AdminPortal = {
     } catch (_) { this.isAuthenticated = false; }
   },
 
-  async openAuthModal() {\n    await this.checkSession();
+  async openAuthModal() {
+    await this.checkSession();
     if (this.isAuthenticated) {
       this.openAdminDashboard();
       return;
@@ -878,3 +879,6 @@ const AdminPortal = {
     }
   }
 };
+
+// Expose the admin controller for the page's inline event handlers.
+window.AdminPortal = AdminPortal;
