@@ -87,7 +87,7 @@ const AdminPortal = {
     const modal = document.getElementById('adminDashboardModal');
     modal?.classList.remove('product-form-locked');
     if (modal) {
-      modal.classList.add('open');
+      modal.classList.add('open', 'admin-session-locked');
       document.body.style.overflow = 'hidden';
       this.switchTab('products');
       this.renderAdminProducts();
@@ -97,13 +97,17 @@ const AdminPortal = {
   },
 
   closeAdmin() {
+    if (this.isAuthenticated) {
+      showToast('กรุณากด “ล็อกระบบ” เพื่อออกจากหน้าจัดการร้านค้า');
+      return;
+    }
     if (this.isProductFormLocked) {
       showToast('กรุณากด “กลับไปหน้ารายการสินค้า” ก่อนปิดหน้าต่าง');
       return;
     }
     const modal = document.getElementById('adminDashboardModal');
     if (modal) {
-      modal.classList.remove('open');
+      modal.classList.remove('open', 'admin-session-locked');
       document.body.style.overflow = '';
     }
     this.editingProductId = null;
