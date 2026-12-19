@@ -517,9 +517,9 @@
   </div>
 
   <!-- Admin Store Management Dashboard Modal -->
-  <div class="modal-overlay" id="adminDashboardModal" onclick="if(event.target === this) AdminPortal.closeAdmin()">
+  <div class="modal-overlay" id="adminDashboardModal" onclick="if(event.target === this && !AdminPortal.isProductFormLocked) AdminPortal.closeAdmin()">
     <div class="modal-container admin-modal-container" role="dialog" aria-modal="true">
-      <button class="modal-close-btn" onclick="AdminPortal.closeAdmin()" aria-label="Close admin dashboard">
+      <button class="modal-close-btn" onclick="if(!AdminPortal.isProductFormLocked) AdminPortal.closeAdmin(); else event.preventDefault()" aria-label="Close admin dashboard">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
