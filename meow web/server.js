@@ -51,6 +51,17 @@ function loadDefaults() {
   return sandbox.__meowSeed;
 }
 
+function normalizeProductImages(product) {
+  const fallback = 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1000&q=80';
+  const images = Array.isArray(product.images) ? product.images : [];
+  const safeImages = images.filter(image =>
+    typeof image === 'string' &&
+    !/^file:/i.test(image.trim()) &&
+    !/^javascript:/i.test(image.trim())
+  );
+  return { ...product, images: safeImages.length ? safeImages : [fallback] };
+}
+
 function requireAdmin(req, res, next) {
   if (req.session && req.session.isAdmin === true) return next();
   return res.status(401).json({ error: 'กรุณาเข้าสู่ระบบแอดมินก่อน' });
@@ -106,7 +117,7 @@ app.get('/api/bootstrap', async (_req, res, next) => {
       pool.query('SELECT data FROM meow_settings WHERE id = 1')
     ]);
     res.set('Cache-Control', 'no-store');
-    res.json({ products: products.rows.map(row => row.data), settings: settings.rows[0]?.data || {} });
+    res.json({ products: products.rows.map(row => normalizeProductImages(row.data)), settings: settings.rows[0]?.data || {} });
   } catch (error) { next(error); }
 });
 
@@ -145,7 +156,7 @@ app.put('/api/products', sameOrigin, requireAdmin, async (req, res, next) => {
   for (const p of products) {
     if (!p || typeof p.id !== 'string' || !p.id || ids.has(p.id) || typeof p.name !== 'string' || !p.name.trim() ||
         typeof p.code !== 'string' || !p.code.trim() || !Number.isFinite(Number(p.price)) || Number(p.price) < 0 ||
-        !Array.isArray(p.images) || !Array.isArray(p.details || [])) {
+        !Array.isArray(p.images) || p.images.some(image => typeof image !== 'string' || /^file:/i.test(image.trim()) || /^javascript:/i.test(image.trim())) || !Array.isArray(p.details || [])) {
       return res.status(400).json({ error: 'ข้อมูลสินค้าไม่ถูกต้องหรือมีรหัสซ้ำ' });
     }
     ids.add(p.id);
