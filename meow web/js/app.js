@@ -576,7 +576,7 @@ const Store = {
   }
 };
 
-function showToast(message, duration = 3200) {
+function showToast(message, duration = 4200) {
   let container = document.getElementById('toastContainer');
   if (!container) {
     container = document.createElement('div');
@@ -585,16 +585,38 @@ function showToast(message, duration = 3200) {
     document.body.appendChild(container);
   }
 
-  const toast = document.createElement('div');
-  toast.className = 'toast';
-  toast.textContent = message;
+  const text = String(message ?? '');
+  const type = /❌|ผิดพลาด|ไม่สำเร็จ|ล้มเหลว/.test(text)
+    ? 'error'
+    : /⚠️|ระวัง|กรุณา/.test(text)
+      ? 'warning'
+      : /✅|🎉|สำเร็จ|เรียบร้อยแล้ว/.test(text)
+        ? 'success'
+        : 'info';
 
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  toast.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
+
+  const icon = document.createElement('span');
+  icon.className = 'toast-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = type === 'success' ? '✓' : type === 'error' ? '!' : type === 'warning' ? '⚠' : 'i';
+
+  const content = document.createElement('span');
+  content.className = 'toast-message';
+  content.textContent = text;
+
+  toast.append(icon, content);
   container.appendChild(toast);
 
-  setTimeout(() => {
+  requestAnimationFrame(() => toast.classList.add('toast-in'));
+
+  window.setTimeout(() => {
     toast.classList.add('toast-out');
-    setTimeout(() => toast.remove(), 300);
-  }, duration);
+    window.setTimeout(() => toast.remove(), 280);
+  }, Math.max(1500, duration));
 }
 
 function fallbackCopyText(text) {
