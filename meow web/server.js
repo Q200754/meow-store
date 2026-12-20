@@ -156,13 +156,17 @@ app.put('/api/products', sameOrigin, requireAdmin, async (req, res, next) => {
   const products = req.body?.products;
   if (!Array.isArray(products) || products.length > 1000) return res.status(400).json({ error: 'รูปแบบรายการสินค้าไม่ถูกต้อง' });
   const ids = new Set();
+  const codes = new Set();
   for (const p of products) {
     if (!p || typeof p.id !== 'string' || !p.id || ids.has(p.id) || typeof p.name !== 'string' || !p.name.trim() ||
         typeof p.code !== 'string' || !p.code.trim() || !Number.isFinite(Number(p.price)) || Number(p.price) < 0 ||
         !Array.isArray(p.images) || p.images.some(image => typeof image !== 'string' || /^file:/i.test(image.trim()) || /^javascript:/i.test(image.trim())) || !Array.isArray(p.details || [])) {
       return res.status(400).json({ error: 'ข้อมูลสินค้าไม่ถูกต้องหรือมีรหัสซ้ำ' });
     }
+    const normalizedCode = p.code.trim().toLowerCase();
+    if (codes.has(normalizedCode)) return res.status(400).json({ error: 'รหัสสินค้าซ้ำ: ' + p.code });
     ids.add(p.id);
+    codes.add(normalizedCode);
   }
   const client = await pool.connect();
   try {
