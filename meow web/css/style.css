@@ -1170,3 +1170,111 @@ input, select, textarea {
 
 /* Keep the admin dashboard locked for the whole authenticated session. */
 #adminDashboardModal.admin-session-locked .modal-close-btn{display:none!important;pointer-events:none!important}
+
+
+/* ==========================================================================
+   TOAST NOTIFICATIONS
+   ========================================================================== */
+.toast-container {
+  position: fixed;
+  top: max(22px, env(safe-area-inset-top));
+  right: max(22px, env(safe-area-inset-right));
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  width: min(390px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 17px;
+  border: 1px solid #E5E7EB;
+  border-left: 5px solid #64748B;
+  border-radius: 14px;
+  background: #FFFFFF;
+  color: #20232A;
+  box-shadow: 0 12px 34px rgba(20, 24, 32, 0.16);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.55;
+  opacity: 0;
+  transform: translate3d(24px, -8px, 0);
+  transition: opacity 220ms ease, transform 220ms ease;
+  overflow-wrap: anywhere;
+}
+
+.toast.toast-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.toast.toast-out {
+  opacity: 0;
+  transform: translate3d(18px, -6px, 0);
+}
+
+.toast-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #E2E8F0;
+  color: #334155;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.toast-success {
+  border-left-color: #16A34A;
+  background: #F0FDF4;
+  color: #14532D;
+}
+.toast-success .toast-icon {
+  background: #16A34A;
+  color: #FFFFFF;
+}
+
+.toast-error {
+  border-left-color: #DC2626;
+  background: #FEF2F2;
+  color: #7F1D1D;
+}
+.toast-error .toast-icon {
+  background: #DC2626;
+  color: #FFFFFF;
+}
+
+.toast-warning {
+  border-left-color: #D97706;
+  background: #FFFBEB;
+  color: #78350F;
+}
+.toast-warning .toast-icon {
+  background: #D97706;
+  color: #FFFFFF;
+}
+
+.toast-info {
+  border-left-color: #64748B;
+}
+.toast-info .toast-icon {
+  background: #64748B;
+  color: #FFFFFF;
+}
+
+@media (max-width: 600px) {
+  .toast-container {
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    width: calc(100vw - 24px);
+  }
+}
