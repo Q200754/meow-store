@@ -35,15 +35,33 @@ const Store = {
   },
 
   async saveProducts() {
-    const response = await fetch('/api/products', {
-      method: 'PUT',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ products: this.products })
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'บันทึกสินค้าไม่สำเร็จ');
-    return data;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+    try {
+      const response = await fetch('/api/products', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ products: this.products }),
+        signal: controller.signal
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || `บันทึกสินค้าไม่สำเร็จ (HTTP ${response.status})`);
+      }
+      return data;
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        throw new Error('เซิร์ฟเวอร์ตอบกลับช้าเกิน 30 วินาที กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง');
+      }
+      if (error instanceof TypeError) {
+        throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือสถานะเว็บไซต์');
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
+    }
   },
 
   async saveSettings() {
