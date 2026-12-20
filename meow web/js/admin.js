@@ -705,112 +705,109 @@ const AdminPortal = {
 
   async saveProduct(e) {
     if (e) e.preventDefault();
+    if (this.isSavingProduct) return;
 
-    const code = document.getElementById('prodCode').value.trim();
-    const name = document.getElementById('prodName').value.trim();
-    const category = document.getElementById('prodCategory').value;
-    const price = parseFloat(document.getElementById('prodPrice').value) || 0;
-    const originalPrice = parseFloat(document.getElementById('prodOriginalPrice').value) || null;
-    const inStock = document.getElementById('prodInStock').checked;
-    const isNew = document.getElementById('prodIsNew').checked;
-    const isBestSeller = document.getElementById('prodIsBestSeller').checked;
+    const form = document.getElementById('productForm');
+    if (form && !form.reportValidity()) return;
 
-    // 2nd hand specs
-    const size = document.getElementById('prodFixedSize').value.trim() || 'FREE SIZE';
-    const chest = document.getElementById('prodChest').value.trim();
-    const length = document.getElementById('prodLength').value.trim();
-    const shoulder = document.getElementById('prodShoulder').value.trim();
-    const color = document.getElementById('prodColor').value.trim() || 'Pastel';
-    const colorHex = document.getElementById('prodColorHex').value.trim() || '#F3C5CE';
-    const condition = document.getElementById('prodCondition').value.trim() || '~95%/100%';
-    const defect = document.getElementById('prodDefect').value.trim() || 'ไม่มีตำหนิ';
-
-    // Images from currentUploadedImages
-    let images = [...this.currentUploadedImages];
-    if (images.length === 0) {
-      const textarea = document.getElementById('prodImages');
-      if (textarea && textarea.value.trim()) {
-        images = textarea.value.split('\n').map(u => u.trim()).filter(Boolean);
-      }
-    }
-    if (images.length === 0) {
-      images = ['https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1000&q=80'];
+    const submitBtn = document.getElementById('productFormSubmitBtn');
+    const originalButtonText = submitBtn ? submitBtn.textContent : '';
+    this.isSavingProduct = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'กำลังบันทึก...';
     }
 
-    const description = document.getElementById('prodDescription').value.trim();
-    const detailsStr = document.getElementById('prodDetails').value;
-    const details = detailsStr.split('\n').map(d => d.trim()).filter(Boolean);
-
-    if (!code || !name || price <= 0) {
-      showToast('⚠️ กรุณากรอกรหัสสินค้า ชื่อสินค้า และราคา');
-      return;
-    }
-
-    const measurements = { chest, length, shoulder };
-
-    if (this.editingProductId) {
-      const index = Store.products.findIndex(p => p.id === this.editingProductId);
-      if (index !== -1) {
-        Store.products[index] = {
-          ...Store.products[index],
-          code,
-          name,
-          category,
-          price,
-          originalPrice,
-          inStock,
-          stockCount: inStock ? 1 : 0,
-          isNew,
-          isBestSeller,
-          size,
-          measurements,
-          color,
-          colorHex,
-          condition,
-          defect,
-          images,
-          description,
-          details
-        };
-        showToast(`✅ อัปเดตสินค้ามือสอง "${name}" แล้ว`);
-      }
-    } else {
-      const newProduct = {
-        id: 'prod-' + Date.now(),
-        code,
-        name,
-        category,
-        price,
-        originalPrice,
-        inStock,
-        stockCount: inStock ? 1 : 0,
-        isNew,
-        isBestSeller,
-        size,
-        measurements,
-        color,
-        colorHex,
-        condition,
-        defect,
-        images,
-        description,
-        details
-      };
-      Store.products.unshift(newProduct);
-      showToast(`🎉 เพิ่มสินค้ามือสอง "${name}" เรียบร้อยแล้ว`);
-    }
-
+    const previousProducts = Store.products;
     try {
-      await Store.saveProducts();
-    } catch (error) {
-      showToast('❌ ' + error.message);
-      return;
-    }
-    Store.renderCategories();
-    Store.renderProducts();
-    Store.renderFeaturedSections();
+      const code = document.getElementById('prodCode').value.trim();
+      const name = document.getElementById('prodName').value.trim();
+      const category = document.getElementById('prodCategory').value;
+      const price = parseFloat(document.getElementById('prodPrice').value) || 0;
+      const originalPrice = parseFloat(document.getElementById('prodOriginalPrice').value) || null;
+      const inStock = document.getElementById('prodInStock').checked;
+      const isNew = document.getElementById('prodIsNew').checked;
+      const isBestSeller = document.getElementById('prodIsBestSeller').checked;
 
-    showToast('บันทึกเรียบร้อยแล้ว กรุณากด “กลับไปหน้ารายการสินค้า” เพื่อออกจากหน้าแก้ไข');
+      const size = document.getElementById('prodFixedSize').value.trim() || 'FREE SIZE';
+      const chest = document.getElementById('prodChest').value.trim();
+      const length = document.getElementById('prodLength').value.trim();
+      const shoulder = document.getElementById('prodShoulder').value.trim();
+      const color = document.getElementById('prodColor').value.trim() || 'Pastel';
+      const colorHex = document.getElementById('prodColorHex').value.trim() || '#F3C5CE';
+      const condition = document.getElementById('prodCondition').value.trim() || '~95%/100%';
+      const defect = document.getElementById('prodDefect').value.trim() || 'ไม่มีตำหนิ';
+
+      let images = [...this.currentUploadedImages];
+      if (images.length === 0) {
+        const textarea = document.getElementById('prodImages');
+        if (textarea && textarea.value.trim()) {
+          images = textarea.value.split('\n').map(u => u.trim()).filter(Boolean);
+        }
+      }
+      if (images.length === 0) {
+        images = ['https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1000&q=80'];
+      }
+
+      const description = document.getElementById('prodDescription').value.trim();
+      const details = document.getElementById('prodDetails').value.split('\n').map(d => d.trim()).filter(Boolean);
+
+      if (!code || !name || price <= 0) {
+        showToast('⚠️ กรุณากรอกรหัสสินค้า ชื่อสินค้า และราคาที่มากกว่า 0');
+        return;
+      }
+
+      const duplicateCode = previousProducts.some(p =>
+        p.code && p.code.trim().toLowerCase() === code.toLowerCase() && p.id !== this.editingProductId
+      );
+      if (duplicateCode) {
+        showToast('⚠️ รหัสสินค้านี้มีอยู่ในระบบแล้ว');
+        document.getElementById('prodCode')?.focus();
+        return;
+      }
+
+      const productFields = {
+        code, name, category, price, originalPrice, inStock,
+        stockCount: inStock ? 1 : 0, isNew, isBestSeller, size,
+        measurements: { chest, length, shoulder }, color, colorHex,
+        condition, defect, images, description, details
+      };
+
+      let savedProductName = name;
+      if (this.editingProductId) {
+        const index = previousProducts.findIndex(p => p.id === this.editingProductId);
+        if (index === -1) {
+          showToast('❌ ไม่พบสินค้าที่ต้องการแก้ไข กรุณารีเฟรชหน้าแล้วลองอีกครั้ง');
+          return;
+        }
+        Store.products = previousProducts.map((product, i) =>
+          i === index ? { ...product, ...productFields } : product
+        );
+      } else {
+        const newProduct = { id: 'prod-' + Date.now(), ...productFields };
+        Store.products = [newProduct, ...previousProducts];
+      }
+
+      await Store.saveProducts();
+
+      Store.renderCategories();
+      Store.renderProducts();
+      Store.renderFeaturedSections();
+      this.renderAdminProducts();
+      showToast(this.editingProductId
+        ? `✅ บันทึกการแก้ไขสินค้า "${savedProductName}" เรียบร้อยแล้ว`
+        : `🎉 เพิ่มสินค้า "${savedProductName}" เรียบร้อยแล้ว`);
+    } catch (error) {
+      Store.products = previousProducts;
+      showToast('❌ บันทึกสินค้าไม่สำเร็จ: ' + (error.message || 'กรุณาลองอีกครั้ง'));
+      console.error('saveProduct failed:', error);
+    } finally {
+      this.isSavingProduct = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalButtonText || '💾 บันทึกข้อมูลสินค้า';
+      }
+    }
   },
 
   deleteProduct(id) {
