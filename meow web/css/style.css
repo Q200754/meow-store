@@ -998,3 +998,175 @@ input, select, textarea {
   flex: 1;
   max-width: 380px;
 }
+
+
+/* Admin authentication and dashboard */
+.modal-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:1rem;overflow-y:auto;background:rgba(18,19,22,.56);backdrop-filter:blur(7px)}
+.modal-overlay.open{display:flex}
+.modal-container{position:relative;width:min(100%,520px);max-height:min(90vh,900px);overflow-y:auto;padding:2rem;background:#fff;border:1px solid var(--border-light);border-radius:22px;box-shadow:0 24px 80px rgba(18,19,22,.2)}
+.modal-close-btn{position:absolute;top:1rem;right:1rem;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:var(--charcoal-700);background:var(--surface-alt)}
+.modal-close-btn:hover{background:var(--pink-100);color:var(--pink-600)}
+.pin-dialog{text-align:center}.pin-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 1rem;border-radius:50%;color:var(--pink-600);background:var(--pink-100)}
+.pin-dialog h3{margin:.2rem 0 .45rem}.pin-dialog p{margin:0 0 1.2rem;color:var(--charcoal-500);font-size:.88rem}
+.pin-dialog form{display:grid;gap:.7rem}
+.form-control{display:block;width:100%;min-height:48px;padding:.8rem 1rem;border:1px solid var(--border-subtle);border-radius:12px;outline:none;color:var(--charcoal-900);background:#fff}
+.form-control:focus{border-color:var(--pink-400);box-shadow:0 0 0 3px rgba(232,93,131,.12)}
+.admin-modal-container{width:min(1180px,100%);max-height:92vh;padding:2rem}
+.admin-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:.25rem 2.5rem 1.5rem 0;border-bottom:1px solid var(--border-light)}
+.admin-header h1,.admin-header h2,.admin-portal-title{margin:0;color:var(--charcoal-900)}
+.admin-header-actions,.admin-tabs,.admin-filters{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+.admin-tabs{margin:1.25rem 0;border-bottom:1px solid var(--border-light)}
+.admin-tab-btn{padding:.75rem 1rem;color:var(--charcoal-500);border-bottom:2px solid transparent;font-weight:600}
+.admin-tab-btn.active{color:var(--pink-600);border-color:var(--pink-500)}
+.admin-stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.85rem;margin:1rem 0 1.4rem}
+.admin-stat-card{padding:1rem;border:1px solid var(--border-light);border-radius:14px;background:var(--surface)}
+.admin-stat-card h3,.admin-stat-card strong{display:block;font-size:1.4rem;color:var(--charcoal-900)}
+.admin-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin:1rem 0}
+.admin-search-box{flex:1;min-width:220px}
+.admin-cat-select,.admin-search-box input,.admin-toolbar input,.admin-toolbar select{min-height:42px;padding:.6rem .8rem;border:1px solid var(--border-subtle);border-radius:10px;background:#fff}
+.admin-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--border-light);border-radius:14px}
+.admin-table{width:100%;border-collapse:collapse;min-width:720px}
+.admin-table th,.admin-table td{padding:.85rem 1rem;text-align:left;border-bottom:1px solid var(--border-light)}
+.admin-table th{background:var(--surface);color:var(--charcoal-700);font-size:.78rem}
+.admin-table td{color:var(--charcoal-800);font-size:.88rem}
+.admin-table tr:last-child td{border-bottom:0}
+.admin-btn-add,.btn-admin-logout{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.7rem 1rem;border-radius:999px;font-weight:700}
+.admin-btn-add{color:#fff;background:var(--charcoal-900)}
+.btn-admin-logout{color:var(--pink-600);background:var(--pink-50);border:1px solid var(--pink-200)}
+.admin-tab-content{min-width:0}
+@media(max-width:640px){.modal-overlay{padding:.5rem;align-items:flex-end}.modal-container{padding:1.5rem 1rem;border-radius:20px 20px 12px 12px;max-height:94vh}.admin-modal-container{padding:1.25rem .8rem}.admin-header{flex-direction:column}}
+
+
+/* Admin UI polish */
+#adminDashboardModal .admin-modal-container{width:min(1240px,calc(100vw - 48px));max-height:92vh;padding:30px 34px;background:#fff;border:1px solid #f1e7ea;border-radius:24px;box-shadow:0 28px 90px rgba(30,18,24,.22)}
+#adminDashboardModal .admin-header{align-items:center;padding:4px 48px 22px 0;border-bottom:1px solid #f1e9ec}
+#adminDashboardModal .admin-portal-title{font-size:24px;font-weight:800;letter-spacing:-.04em}
+#adminDashboardModal .admin-tabs{gap:6px;margin:20px 0 22px;padding:5px;background:#faf7f8;border:1px solid #f1e9ec;border-radius:13px}
+#adminDashboardModal .admin-tab-btn{padding:11px 15px;border:0;border-radius:9px;color:#77717a;font-size:12px;font-weight:700}
+#adminDashboardModal .admin-tab-btn.active{background:#fff;color:#d43964;box-shadow:0 2px 8px rgba(30,18,24,.07)}
+#adminDashboardModal .admin-stats-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 22px}
+#adminDashboardModal .admin-stat-card{min-height:112px;padding:17px 18px;border:1px solid #f0eaed;border-radius:15px;background:#fdfafb}
+#adminDashboardModal .admin-stat-card h3,#adminDashboardModal .admin-stat-card strong{margin-top:5px;font-size:25px;font-weight:800}
+#adminDashboardModal .admin-table-wrap{border-color:#eee8eb;border-radius:14px}
+#adminDashboardModal .admin-table th{padding:13px 14px;background:#faf8f9;color:#827982;font-size:10px;font-weight:800}
+#adminDashboardModal .admin-table td{padding:14px;font-size:12px;vertical-align:middle}
+#adminDashboardModal .form-header-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 20px;padding:18px 20px;border:1px solid #f1e7eb;border-radius:15px;background:#fff8fa}
+#adminDashboardModal #productForm{display:grid;gap:18px}
+#adminDashboardModal .form-section-card{padding:22px 24px;border:1px solid #eee8eb;border-radius:16px;background:#fff;box-shadow:0 3px 14px rgba(30,18,24,.025)}
+#adminDashboardModal .form-section-header{display:flex;align-items:center;gap:13px;margin-bottom:20px;padding-bottom:15px;border-bottom:1px solid #f2edef}
+#adminDashboardModal .form-section-num{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:#fcebf0;color:#d43964;font-size:13px;font-weight:800}
+#adminDashboardModal .form-section-title{font-size:15px;font-weight:800}
+#adminDashboardModal .form-section-sub{margin-top:3px;color:#99919a;font-size:11px}
+#adminDashboardModal .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 20px}
+#adminDashboardModal .form-group{display:flex;min-width:0;flex-direction:column;gap:7px}
+#adminDashboardModal .form-group.full{grid-column:1/-1}
+#adminDashboardModal .form-label{color:#4b454c;font-size:12px;font-weight:700}
+#adminDashboardModal .form-control{width:100%;min-height:45px;padding:10px 13px;border:1px solid #e8e1e5;border-radius:10px;background:#fff;color:#252126;font-size:13px}
+#adminDashboardModal .form-control:focus{border-color:#e88ba5;box-shadow:0 0 0 3px rgba(232,93,131,.10)}
+#adminDashboardModal .form-hint{color:#a39ba2;font-size:10px}
+#adminDashboardModal .input-with-prefix{position:relative}
+#adminDashboardModal .input-prefix{position:absolute;top:50%;left:13px;transform:translateY(-50%);color:#9b9299}
+#adminDashboardModal .input-with-prefix .form-control{padding-left:34px}
+#adminDashboardModal .form-checkboxes-bar{display:flex;flex-wrap:wrap;gap:10px;padding:13px 15px;border-radius:11px;background:#fcf8fa}
+#adminDashboardModal .form-check-label{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600}
+#adminDashboardModal .form-check-label input{accent-color:#df6688;width:15px;height:15px}
+@media(max-width:800px){#adminDashboardModal .admin-modal-container{width:calc(100vw - 16px);padding:20px 16px}#adminDashboardModal .admin-stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}#adminDashboardModal .admin-header{align-items:flex-start;flex-direction:column}#adminDashboardModal .admin-tabs{overflow-x:auto;flex-wrap:nowrap}#adminDashboardModal .admin-tab-btn{white-space:nowrap}#adminDashboardModal .form-grid{grid-template-columns:1fr}#adminDashboardModal .form-header-bar{align-items:flex-start;flex-direction:column}}
+
+
+/* Final layout refinement: make the admin workspace feel like a real store portal */
+#adminDashboardModal.modal-overlay{padding:24px!important;background:rgba(29,22,26,.48)!important}
+#adminDashboardModal .admin-modal-container{width:min(1320px,calc(100vw - 64px))!important;max-width:1320px!important;max-height:calc(100vh - 48px)!important;overflow:auto!important;padding:32px 36px!important;border-radius:22px!important;background:#fff!important}
+#adminDashboardModal .modal-close-btn{position:sticky!important;float:right!important;top:0!important;z-index:20;margin:-8px -8px 0 0!important}
+#adminDashboardModal .admin-header{clear:both;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:20px!important;padding:0 0 22px!important}
+#adminDashboardModal .admin-header-left{min-width:0}
+#adminDashboardModal .admin-brand-badges{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+#adminDashboardModal .admin-brand-pill{padding:6px 10px;border-radius:7px;background:#242126;color:#fff;font-size:10px;font-weight:800;letter-spacing:.1em}
+#adminDashboardModal .admin-version-tag{font-size:10px;color:#a49aa0;font-weight:700;letter-spacing:.08em}
+#adminDashboardModal .admin-status-online{font-size:11px;color:#299a72;font-weight:700}
+#adminDashboardModal .admin-portal-title{font-size:25px!important;line-height:1.25!important;color:#211d21!important}
+#adminDashboardModal .admin-header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+#adminDashboardModal .admin-tabs{display:flex!important;align-items:center!important;gap:7px!important;flex-wrap:wrap!important;margin:22px 0!important;padding:6px!important;border:1px solid #f0e8ec!important;border-radius:13px!important;background:#faf8f9!important}
+#adminDashboardModal .admin-tab-btn{display:inline-flex!important;align-items:center!important;gap:8px!important;padding:11px 14px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#777078!important;font-size:12px!important;font-weight:700!important}
+#adminDashboardModal .admin-tab-btn.active{background:#fff!important;color:#ce4f75!important;box-shadow:0 2px 9px rgba(35,20,28,.07)!important}
+#adminDashboardModal .admin-stats-row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;margin:0 0 22px!important}
+#adminDashboardModal .admin-stat-card{min-width:0!important;min-height:112px!important;padding:18px!important;border:1px solid #eee8eb!important;border-radius:15px!important;background:linear-gradient(145deg,#fff 0%,#fcf8fa 100%)!important}
+#adminDashboardModal .admin-stat-card h3{font-size:12px!important;color:#827981!important;font-weight:600!important}
+#adminDashboardModal .admin-stat-card strong{display:block!important;margin-top:8px!important;font-size:26px!important;line-height:1.1!important;color:#282329!important}
+#adminDashboardModal .admin-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;margin:20px 0!important}
+#adminDashboardModal .admin-search-box{flex:1 1 300px!important;max-width:460px}
+#adminDashboardModal .admin-search-box input,#adminDashboardModal .admin-cat-select{width:100%!important;min-height:44px!important;border:1px solid #eae3e7!important;border-radius:10px!important;background:#fff!important}
+#adminDashboardModal .admin-table-wrap{overflow:auto!important;border:1px solid #eee8eb!important;border-radius:14px!important}
+#adminDashboardModal .admin-table{width:100%!important;min-width:780px!important;border-collapse:separate!important;border-spacing:0!important}
+#adminDashboardModal .admin-table th{padding:14px!important;background:#faf8f9!important;color:#827981!important;font-size:10px!important;letter-spacing:.04em}
+#adminDashboardModal .admin-table td{padding:14px!important;border-bottom:1px solid #f1ecef!important;font-size:12px!important;line-height:1.5!important}
+#adminDashboardModal .form-header-bar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:18px!important;margin:4px 0 20px!important;padding:20px 22px!important;border:1px solid #f1e5ea!important;border-radius:15px!important;background:linear-gradient(110deg,#fff6f9,#fff 78%)!important}
+#adminDashboardModal #productForm{display:flex!important;flex-direction:column!important;gap:18px!important}
+#adminDashboardModal .form-section-card{display:block!important;width:100%!important;padding:23px 25px!important;border:1px solid #eee7eb!important;border-radius:16px!important;background:#fff!important;box-shadow:0 4px 18px rgba(36,20,28,.035)!important}
+#adminDashboardModal .form-section-header{display:flex!important;align-items:center!important;gap:13px!important;margin:0 0 20px!important;padding:0 0 15px!important;border-bottom:1px solid #f1ecef!important}
+#adminDashboardModal .form-section-num{display:grid!important;place-items:center!important;flex:0 0 34px!important;width:34px!important;height:34px!important;border-radius:11px!important;background:#fcebf1!important;color:#ce4f75!important;font-size:13px!important;font-weight:800!important}
+#adminDashboardModal .form-section-title{margin:0!important;color:#29242a!important;font-size:15px!important;font-weight:800!important}
+#adminDashboardModal .form-section-sub{margin:4px 0 0!important;color:#999099!important;font-size:11px!important}
+#adminDashboardModal .form-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px 22px!important}
+#adminDashboardModal .form-group{display:flex!important;min-width:0!important;flex-direction:column!important;gap:7px!important}
+#adminDashboardModal .form-group.full{grid-column:1/-1!important}
+#adminDashboardModal .form-label{color:#4b454c!important;font-size:12px!important;font-weight:700!important}
+#adminDashboardModal .form-control{display:block!important;width:100%!important;min-width:0!important;min-height:46px!important;padding:11px 13px!important;border:1px solid #e8e1e5!important;border-radius:10px!important;background:#fff!important;color:#29242a!important;font-size:13px!important;box-sizing:border-box!important}
+#adminDashboardModal .form-control:focus{outline:0!important;border-color:#e78ba5!important;box-shadow:0 0 0 3px rgba(224,91,132,.1)!important}
+#adminDashboardModal .form-hint{color:#a29aa1!important;font-size:10px!important;line-height:1.5!important}
+#adminDashboardModal .input-with-prefix{position:relative!important}
+#adminDashboardModal .input-prefix{position:absolute!important;top:50%!important;left:13px!important;transform:translateY(-50%)!important;color:#999099!important;font-size:13px!important}
+#adminDashboardModal .input-with-prefix .form-control{padding-left:34px!important}
+#adminDashboardModal .form-checkboxes-bar{display:flex!important;grid-column:1/-1!important;flex-wrap:wrap!important;gap:12px 20px!important;padding:14px 16px!important;border-radius:11px!important;background:#fcf8fa!important}
+#adminDashboardModal .form-check-label{display:inline-flex!important;align-items:center!important;gap:8px!important;color:#514a51!important;font-size:11px!important}
+#adminDashboardModal .form-check-label input{width:15px!important;height:15px!important;accent-color:#d95e83!important}
+#adminDashboardModal .form-sticky-footer{position:sticky!important;bottom:-32px!important;z-index:10!important;display:flex!important;justify-content:flex-end!important;gap:10px!important;margin:0 -36px -32px!important;padding:16px 36px!important;border-top:1px solid #f0e9ed!important;background:rgba(255,255,255,.96)!important;backdrop-filter:blur(10px)!important}
+@media(max-width:800px){
+ #adminDashboardModal.modal-overlay{padding:8px!important}
+ #adminDashboardModal .admin-modal-container{width:calc(100vw - 16px)!important;max-height:calc(100vh - 16px)!important;padding:20px 16px!important}
+ #adminDashboardModal .admin-header{align-items:flex-start!important;flex-direction:column!important;padding-right:36px!important}
+ #adminDashboardModal .admin-header-actions{flex-wrap:wrap}
+ #adminDashboardModal .admin-stats-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #adminDashboardModal .admin-tabs{flex-wrap:nowrap!important;overflow-x:auto!important}
+ #adminDashboardModal .admin-tab-btn{white-space:nowrap!important}
+ #adminDashboardModal .form-grid{grid-template-columns:1fr!important}
+ #adminDashboardModal .form-group.full{grid-column:1!important}
+ #adminDashboardModal .form-section-card{padding:18px 16px!important}
+ #adminDashboardModal .form-header-bar{align-items:flex-start!important;flex-direction:column!important}
+ #adminDashboardModal .form-sticky-footer{bottom:-20px!important;margin:0 -16px -20px!important;padding:13px 16px!important}
+}
+
+
+/* Color accents for product table cells and controls */
+#adminDashboardModal .admin-table tbody tr.admin-table-row td{padding:16px 13px!important;vertical-align:middle!important}
+#adminDashboardModal .admin-table tbody tr.admin-table-row:hover td{background:#fff9fb!important}
+#adminDashboardModal .admin-table .admin-sku-chip{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border:1px solid #f4d9e2;border-radius:8px;background:#fff3f7;color:#bd5273;font-size:11px;font-weight:800;letter-spacing:.02em}
+#adminDashboardModal .admin-table .category-pill-tag{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:7px 11px;border:1px solid #f2dce4;border-radius:999px;background:#fff2f6;color:#bd5273;font-size:11px;font-weight:700;white-space:nowrap}
+#adminDashboardModal .admin-table td:nth-child(5)>div{display:inline-flex!important;min-width:92px;flex-direction:column!important;gap:3px;padding:8px 11px;border:1px solid #f2e7d7;border-radius:10px;background:#fffaf1}
+#adminDashboardModal .admin-table .admin-price-text{color:#9a6b2d!important;font-size:13px!important;font-weight:800!important}
+#adminDashboardModal .admin-table .admin-price-orig{color:#a49aa0!important;font-size:11px!important;text-decoration:line-through}
+#adminDashboardModal .admin-table .stock-pill{display:inline-flex!important;align-items:center!important;gap:7px!important;padding:7px 11px!important;border:1px solid transparent!important;border-radius:999px!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important}
+#adminDashboardModal .admin-table .stock-pill.in-stock{border-color:#ccebdc!important;background:#effaf4!important;color:#27865f!important}
+#adminDashboardModal .admin-table .stock-pill.sold{border-color:#f3d2d8!important;background:#fff1f3!important;color:#c24f68!important}
+#adminDashboardModal .admin-table .stock-pill-dot{width:7px!important;height:7px!important;border-radius:50%!important;background:currentColor!important;box-shadow:0 0 0 3px rgba(39,134,95,.09)}
+#adminDashboardModal .admin-table .stock-pill.sold .stock-pill-dot{box-shadow:0 0 0 3px rgba(194,79,104,.09)}
+#adminDashboardModal .admin-table .admin-actions{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:wrap!important}
+#adminDashboardModal .admin-table .admin-actions .btn-admin-sm{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:32px!important;padding:6px 10px!important;border:1px solid transparent!important;border-radius:8px!important;font-size:10px!important;font-weight:700!important;white-space:nowrap!important;transition:background .18s,border-color .18s,transform .18s!important}
+#adminDashboardModal .admin-table .admin-actions .btn-stock-toggle{border-color:#f2dce4!important;background:#fff5f7!important;color:#bd5273!important}
+#adminDashboardModal .admin-table .admin-actions .btn-stock-toggle:hover{border-color:#e9b7c7!important;background:#ffeaf0!important}
+#adminDashboardModal .admin-table .admin-actions .btn-edit{border-color:#dce8f8!important;background:#f2f7ff!important;color:#4775b9!important}
+#adminDashboardModal .admin-table .admin-actions .btn-edit:hover{border-color:#bfd3f1!important;background:#e8f1ff!important}
+#adminDashboardModal .admin-table .admin-actions .btn-delete{border-color:#f2d8d8!important;background:#fff5f4!important;color:#c45c58!important}
+#adminDashboardModal .admin-table .admin-actions .btn-delete:hover{border-color:#eab8b6!important;background:#ffebe9!important}
+#adminDashboardModal .admin-table tr.is-sold-row td{background:#fffdfd!important}
+#adminDashboardModal .admin-table tr.is-sold-row .admin-prod-name{color:#898188!important}
+#adminDashboardModal .admin-table tr.is-sold-row .category-pill-tag{border-color:#ece6e9!important;background:#f7f5f6!important;color:#888087!important}
+@media(max-width:800px){
+ #adminDashboardModal .admin-table tbody tr.admin-table-row td{padding:13px 10px!important}
+ #adminDashboardModal .admin-table .admin-actions{min-width:190px}
+}
+
+/* Keep the admin dialog open while adding/editing a product. */
+#adminDashboardModal.product-form-locked .modal-close-btn{display:none!important;pointer-events:none!important}
+
+/* Keep the admin dashboard locked for the whole authenticated session. */
+#adminDashboardModal.admin-session-locked .modal-close-btn{display:none!important;pointer-events:none!important}

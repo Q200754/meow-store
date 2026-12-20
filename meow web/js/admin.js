@@ -15,7 +15,16 @@ const AdminPortal = {
   // ------------------------------------------------------------------------
   // AUTHENTICATION & SESSION
   // ------------------------------------------------------------------------
-  openAuthModal() {
+  async checkSession() {
+    try {
+      const response = await fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' });
+      const data = await response.json();
+      this.isAuthenticated = response.ok && data.authenticated === true;
+    } catch (_) { this.isAuthenticated = false; }
+  },
+
+  async openAuthModal() {
+    await this.checkSession();
     if (this.isAuthenticated) {
       this.openAdminDashboard();
       return;
@@ -36,38 +45,49 @@ const AdminPortal = {
     if (modal) modal.classList.remove('open');
   },
 
-  verifyPin() {
+  async verifyPin() {
     const input = document.getElementById('adminPinInput');
-    const enteredPin = input ? input.value.trim() : '';
-    const currentPin = Store.settings.adminPin || '8888';
-
-    if (enteredPin === currentPin) {
+    const username = document.getElementById('adminUsernameInput');
+    const password = input ? input.value : '';
+    const user = username ? username.value.trim() : '';
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: user, password })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'เข้าสู่ระบบไม่สำเร็จ');
       this.isAuthenticated = true;
       this.closeAuthModal();
       this.openAdminDashboard();
-      showToast('🔓 เข้าสู่ระบบจัดการร้านเสื้อผ้ามือสองแล้ว');
-    } else {
-      showToast('❌ รหัส PIN ไม่ถูกต้อง (ค่าเริ่มต้นคือ 8888)');
-      if (input) {
-        input.value = '';
-        input.focus();
-      }
+      showToast('🔓 เข้าสู่ระบบแอดมินแล้ว');
+    } catch (error) {
+      showToast('❌ ' + error.message);
+      if (input) { input.value = ''; input.focus(); }
     }
   },
 
-  logout() {
-    this.isAuthenticated = false;
-    this.closeAdmin();
-    showToast('🔒 ล็อคและออกจากระบบจัดการหลังบ้านแล้ว');
+  async logout() {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } finally {
+      this.isAuthenticated = false;
+      this.closeAdmin();
+      showToast('🔒 ออกจากระบบแล้ว');
+    }
   },
 
   // ------------------------------------------------------------------------
   // DASHBOARD & TABS
   // ------------------------------------------------------------------------
   openAdminDashboard() {
+    this.isProductFormLocked = false;
     const modal = document.getElementById('adminDashboardModal');
+    modal?.classList.remove('product-form-locked');
     if (modal) {
-      modal.classList.add('open');
+      modal.classList.add('open', 'admin-session-locked');
       document.body.style.overflow = 'hidden';
       this.switchTab('products');
       this.renderAdminProducts();
@@ -77,15 +97,33 @@ const AdminPortal = {
   },
 
   closeAdmin() {
+    if (this.isAuthenticated) {
+      showToast('กรุณากด “ล็อกระบบ” เพื่อออกจากหน้าจัดการร้านค้า');
+      return;
+    }
+    if (this.isProductFormLocked) {
+      showToast('กรุณากด “กลับไปหน้ารายการสินค้า” ก่อนปิดหน้าต่าง');
+      return;
+    }
     const modal = document.getElementById('adminDashboardModal');
     if (modal) {
-      modal.classList.remove('open');
+      modal.classList.remove('open', 'admin-session-locked');
       document.body.style.overflow = '';
     }
     this.editingProductId = null;
   },
 
+  returnToProducts() {
+    this.isProductFormLocked = false;
+    document.getElementById('adminDashboardModal')?.classList.remove('product-form-locked');
+    this.switchTab('products');
+  },
+
   switchTab(tabName) {
+    if (this.isProductFormLocked && tabName !== 'form') {
+      showToast('ขณะเพิ่มหรือแก้ไขสินค้า กรุณากด “กลับไปหน้ารายการสินค้า” ก่อน');
+      return;
+    }
     const tabs = document.querySelectorAll('.admin-tab-btn');
     const contents = document.querySelectorAll('.admin-tab-content');
 
@@ -290,14 +328,21 @@ const AdminPortal = {
     `).join('');
   },
 
-  quickToggleStock(id) {
+  async quickToggleStock(id) {
     const product = Store.products.find(p => p.id === id);
     if (!product) return;
 
     product.inStock = !product.inStock;
     product.stockCount = product.inStock ? 1 : 0;
 
-    Store.saveProducts();
+    try {
+      await Store.saveProducts();
+    } catch (error) {
+      product.inStock = !product.inStock;
+      product.stockCount = product.inStock ? 1 : 0;
+      showToast('❌ ' + error.message);
+      return;
+    }
     Store.renderProducts();
     Store.renderFeaturedSections();
     this.renderAdminProducts();
@@ -587,6 +632,8 @@ const AdminPortal = {
   // ADD & EDIT PRODUCT FORM
   // ------------------------------------------------------------------------
   openAddProduct() {
+    this.isProductFormLocked = true;
+    document.getElementById('adminDashboardModal')?.classList.add('product-form-locked');
     this.editingProductId = null;
     const form = document.getElementById('productForm');
     const title = document.getElementById('productFormTitle');
@@ -613,6 +660,8 @@ const AdminPortal = {
     const product = Store.products.find(p => p.id === id);
     if (!product) return;
 
+    this.isProductFormLocked = true;
+    document.getElementById('adminDashboardModal')?.classList.add('product-form-locked');
     this.editingProductId = id;
     const title = document.getElementById('productFormTitle');
     const submitBtn = document.getElementById('productFormSubmitBtn');
@@ -654,109 +703,111 @@ const AdminPortal = {
     this.switchTab('form');
   },
 
-  saveProduct(e) {
+  async saveProduct(e) {
     if (e) e.preventDefault();
+    if (this.isSavingProduct) return;
 
-    const code = document.getElementById('prodCode').value.trim();
-    const name = document.getElementById('prodName').value.trim();
-    const category = document.getElementById('prodCategory').value;
-    const price = parseFloat(document.getElementById('prodPrice').value) || 0;
-    const originalPrice = parseFloat(document.getElementById('prodOriginalPrice').value) || null;
-    const inStock = document.getElementById('prodInStock').checked;
-    const isNew = document.getElementById('prodIsNew').checked;
-    const isBestSeller = document.getElementById('prodIsBestSeller').checked;
+    const form = document.getElementById('productForm');
+    if (form && !form.reportValidity()) return;
 
-    // 2nd hand specs
-    const size = document.getElementById('prodFixedSize').value.trim() || 'FREE SIZE';
-    const chest = document.getElementById('prodChest').value.trim();
-    const length = document.getElementById('prodLength').value.trim();
-    const shoulder = document.getElementById('prodShoulder').value.trim();
-    const color = document.getElementById('prodColor').value.trim() || 'Pastel';
-    const colorHex = document.getElementById('prodColorHex').value.trim() || '#F3C5CE';
-    const condition = document.getElementById('prodCondition').value.trim() || '~95%/100%';
-    const defect = document.getElementById('prodDefect').value.trim() || 'ไม่มีตำหนิ';
+    const submitBtn = document.getElementById('productFormSubmitBtn');
+    const originalButtonText = submitBtn ? submitBtn.textContent : '';
+    this.isSavingProduct = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'กำลังบันทึก...';
+    }
 
-    // Images from currentUploadedImages
-    let images = [...this.currentUploadedImages];
-    if (images.length === 0) {
-      const textarea = document.getElementById('prodImages');
-      if (textarea && textarea.value.trim()) {
-        images = textarea.value.split('\n').map(u => u.trim()).filter(Boolean);
+    const previousProducts = Store.products;
+    try {
+      const code = document.getElementById('prodCode').value.trim();
+      const name = document.getElementById('prodName').value.trim();
+      const category = document.getElementById('prodCategory').value;
+      const price = parseFloat(document.getElementById('prodPrice').value) || 0;
+      const originalPrice = parseFloat(document.getElementById('prodOriginalPrice').value) || null;
+      const inStock = document.getElementById('prodInStock').checked;
+      const isNew = document.getElementById('prodIsNew').checked;
+      const isBestSeller = document.getElementById('prodIsBestSeller').checked;
+
+      const size = document.getElementById('prodFixedSize').value.trim() || 'FREE SIZE';
+      const chest = document.getElementById('prodChest').value.trim();
+      const length = document.getElementById('prodLength').value.trim();
+      const shoulder = document.getElementById('prodShoulder').value.trim();
+      const color = document.getElementById('prodColor').value.trim() || 'Pastel';
+      const colorHex = document.getElementById('prodColorHex').value.trim() || '#F3C5CE';
+      const condition = document.getElementById('prodCondition').value.trim() || '~95%/100%';
+      const defect = document.getElementById('prodDefect').value.trim() || 'ไม่มีตำหนิ';
+
+      let images = [...this.currentUploadedImages];
+      if (images.length === 0) {
+        const textarea = document.getElementById('prodImages');
+        if (textarea && textarea.value.trim()) {
+          images = textarea.value.split('\n').map(u => u.trim()).filter(Boolean);
+        }
       }
-    }
-    if (images.length === 0) {
-      images = ['https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1000&q=80'];
-    }
-
-    const description = document.getElementById('prodDescription').value.trim();
-    const detailsStr = document.getElementById('prodDetails').value;
-    const details = detailsStr.split('\n').map(d => d.trim()).filter(Boolean);
-
-    if (!code || !name || price <= 0) {
-      showToast('⚠️ กรุณากรอกรหัสสินค้า ชื่อสินค้า และราคา');
-      return;
-    }
-
-    const measurements = { chest, length, shoulder };
-
-    if (this.editingProductId) {
-      const index = Store.products.findIndex(p => p.id === this.editingProductId);
-      if (index !== -1) {
-        Store.products[index] = {
-          ...Store.products[index],
-          code,
-          name,
-          category,
-          price,
-          originalPrice,
-          inStock,
-          stockCount: inStock ? 1 : 0,
-          isNew,
-          isBestSeller,
-          size,
-          measurements,
-          color,
-          colorHex,
-          condition,
-          defect,
-          images,
-          description,
-          details
-        };
-        showToast(`✅ อัปเดตสินค้ามือสอง "${name}" แล้ว`);
+      if (images.length === 0) {
+        images = ['https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1000&q=80'];
       }
-    } else {
-      const newProduct = {
-        id: 'prod-' + Date.now(),
-        code,
-        name,
-        category,
-        price,
-        originalPrice,
-        inStock,
-        stockCount: inStock ? 1 : 0,
-        isNew,
-        isBestSeller,
-        size,
-        measurements,
-        color,
-        colorHex,
-        condition,
-        defect,
-        images,
-        description,
-        details
+
+      const description = document.getElementById('prodDescription').value.trim();
+      const details = document.getElementById('prodDetails').value.split('\n').map(d => d.trim()).filter(Boolean);
+
+      if (!code || !name || price <= 0) {
+        showToast('⚠️ กรุณากรอกรหัสสินค้า ชื่อสินค้า และราคาที่มากกว่า 0');
+        return;
+      }
+
+      const duplicateCode = previousProducts.some(p =>
+        p.code && p.code.trim().toLowerCase() === code.toLowerCase() && p.id !== this.editingProductId
+      );
+      if (duplicateCode) {
+        showToast('⚠️ รหัสสินค้านี้มีอยู่ในระบบแล้ว');
+        document.getElementById('prodCode')?.focus();
+        return;
+      }
+
+      const productFields = {
+        code, name, category, price, originalPrice, inStock,
+        stockCount: inStock ? 1 : 0, isNew, isBestSeller, size,
+        measurements: { chest, length, shoulder }, color, colorHex,
+        condition, defect, images, description, details
       };
-      Store.products.unshift(newProduct);
-      showToast(`🎉 เพิ่มสินค้ามือสอง "${name}" เรียบร้อยแล้ว`);
+
+      let savedProductName = name;
+      if (this.editingProductId) {
+        const index = previousProducts.findIndex(p => p.id === this.editingProductId);
+        if (index === -1) {
+          showToast('❌ ไม่พบสินค้าที่ต้องการแก้ไข กรุณารีเฟรชหน้าแล้วลองอีกครั้ง');
+          return;
+        }
+        Store.products = previousProducts.map((product, i) =>
+          i === index ? { ...product, ...productFields } : product
+        );
+      } else {
+        const newProduct = { id: 'prod-' + Date.now(), ...productFields };
+        Store.products = [newProduct, ...previousProducts];
+      }
+
+      await Store.saveProducts();
+
+      Store.renderCategories();
+      Store.renderProducts();
+      Store.renderFeaturedSections();
+      this.renderAdminProducts();
+      showToast(this.editingProductId
+        ? `✅ บันทึกการแก้ไขสินค้า "${savedProductName}" เรียบร้อยแล้ว`
+        : `🎉 เพิ่มสินค้า "${savedProductName}" เรียบร้อยแล้ว`);
+    } catch (error) {
+      Store.products = previousProducts;
+      showToast('❌ บันทึกสินค้าไม่สำเร็จ: ' + (error.message || 'กรุณาลองอีกครั้ง'));
+      console.error('saveProduct failed:', error);
+    } finally {
+      this.isSavingProduct = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalButtonText || '💾 บันทึกข้อมูลสินค้า';
+      }
     }
-
-    Store.saveProducts();
-    Store.renderCategories();
-    Store.renderProducts();
-    Store.renderFeaturedSections();
-
-    this.switchTab('products');
   },
 
   deleteProduct(id) {
@@ -764,13 +815,20 @@ const AdminPortal = {
     if (!prod) return;
 
     if (confirm(`ต้องการลบสินค้ามือสอง "${prod.name}" (${prod.code}) ออกจากระบบหรือไม่?`)) {
+      const previousProducts = Store.products;
       Store.products = Store.products.filter(p => p.id !== id);
-      Store.saveProducts();
-      Store.renderCategories();
-      Store.renderProducts();
-      Store.renderFeaturedSections();
-      this.renderAdminProducts();
-      showToast(`🗑️ ลบสินค้า "${prod.name}" เรียบร้อยแล้ว`);
+      Store.saveProducts().then(() => {
+        Store.renderCategories();
+        Store.renderProducts();
+        Store.renderFeaturedSections();
+        this.renderAdminProducts();
+        showToast(`🗑️ ลบสินค้า "${prod.name}" เรียบร้อยแล้ว`);
+      }).catch(error => {
+        Store.products = previousProducts;
+        showToast('❌ ' + error.message);
+        this.renderAdminProducts();
+      });
+      return;
     }
   },
 
@@ -783,10 +841,11 @@ const AdminPortal = {
     document.getElementById('settingLineId').value = Store.settings.lineId || '';
     document.getElementById('settingAnnouncement').value = Store.settings.announcementText || '';
     document.getElementById('settingCurrency').value = Store.settings.currency || '฿';
-    document.getElementById('settingPin').value = Store.settings.adminPin || '8888';
+    const pinInput = document.getElementById('settingPin');
+    if (pinInput) pinInput.value = '';
   },
 
-  saveShopSettings(e) {
+  async saveShopSettings(e) {
     if (e) e.preventDefault();
 
     const shopName = document.getElementById('settingShopName').value.trim();
@@ -794,7 +853,7 @@ const AdminPortal = {
     const lineId = document.getElementById('settingLineId').value.trim();
     const announcementText = document.getElementById('settingAnnouncement').value.trim();
     const currency = document.getElementById('settingCurrency').value.trim();
-    const adminPin = document.getElementById('settingPin').value.trim();
+    // Admin credentials are managed only through server environment variables.
 
     if (!shopName || !instagramHandle) {
       showToast('⚠️ กรุณาระบุชื่อร้านและบัญชี Instagram');
@@ -812,28 +871,35 @@ const AdminPortal = {
       instagramUrl,
       lineId,
       announcementText,
-      currency,
-      adminPin: adminPin || '8888'
+      currency
     };
 
-    Store.saveSettings();
-    Store.renderProducts();
-    Store.renderFeaturedSections();
-    showToast('✨ บันทึกการตั้งค่าร้านค้าเรียบร้อยแล้ว');
+    try {
+      await Store.saveSettings();
+      Store.renderProducts();
+      Store.renderFeaturedSections();
+      showToast('✨ บันทึกการตั้งค่าร้านค้าเรียบร้อยแล้ว');
+    } catch (error) {
+      showToast('❌ ' + error.message);
+    }
   },
 
   resetToDefaultCatalog() {
     if (confirm('⚠️ ยืนยันการรีเซ็ตสินค้าตัวอย่างทั้งหมดกลับเป็นค่าเริ่มต้น? (ข้อมูลที่เพิ่มเองจะถูกล้าง)')) {
       Store.products = [...DEFAULT_PRODUCTS];
       Store.settings = { ...DEFAULT_SHOP_SETTINGS };
-      Store.saveProducts();
-      Store.saveSettings();
-      this.resetAllFilters();
-      this.loadSettingsForm();
-      Store.renderCategories();
-      Store.renderProducts();
-      Store.renderFeaturedSections();
-      showToast('🔄 รีเซ็ตข้อมูลสินค้าเริ่มต้นเรียบร้อยแล้ว');
+      delete Store.settings.adminPin;
+      Promise.all([Store.saveProducts(), Store.saveSettings()]).then(() => {
+        this.resetAllFilters();
+        this.loadSettingsForm();
+        Store.renderCategories();
+        Store.renderProducts();
+        Store.renderFeaturedSections();
+        showToast('🔄 รีเซ็ตข้อมูลสินค้าเริ่มต้นเรียบร้อยแล้ว');
+      }).catch(error => showToast('❌ ' + error.message));
     }
   }
 };
+
+// Expose the admin controller for the page's inline event handlers.
+window.AdminPortal = AdminPortal;

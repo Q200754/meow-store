@@ -72,3 +72,50 @@ meow-web/
 ├── package.json          # การตั้งค่า dev server
 └── README.md             # เอกสารคู่มือการใช้งาน
 ```
+
+
+---
+
+## 🔐 Server Authentication & Cloud Database
+
+ระบบหลังบ้านรุ่นนี้ใช้ Express API, PostgreSQL บน Cloud และ Session Cookie แทน PIN และ localStorage เดิม
+
+### สิ่งที่เปลี่ยน
+- หน้าเว็บอ่านสินค้าและการตั้งค่าจาก `GET /api/bootstrap` ทำให้ทุกอุปกรณ์เห็นข้อมูลจากฐานข้อมูลเดียวกัน
+- แอดมินเข้าสู่ระบบผ่าน `POST /api/auth/login` โดยตรวจรหัสผ่าน bcrypt บนเซิร์ฟเวอร์
+- Session เก็บใน PostgreSQL และใช้ Cookie แบบ HttpOnly; ออกจากระบบผ่าน `POST /api/auth/logout`
+- เพิ่ม/แก้ไข/ลบ/เปลี่ยนสถานะสินค้า ส่งผ่าน `PUT /api/products` ซึ่งต้องมี Session แอดมิน
+- การตั้งค่าร้านค้าบันทึกผ่าน `PUT /api/settings` ซึ่งต้องมี Session แอดมิน
+- ไม่เก็บ PIN หรือรหัสผ่านไว้ใน JavaScript หรือ localStorage
+- มี rate limit สำหรับการเข้าสู่ระบบ และตรวจสอบ Origin สำหรับคำขอที่เปลี่ยนข้อมูล
+
+### เตรียมฐานข้อมูลและบัญชีแอดมิน
+1. สร้าง PostgreSQL database บน Neon, Supabase หรือผู้ให้บริการ PostgreSQL ที่รองรับการเชื่อมต่อจากโฮสต์
+2. ตั้งค่า Environment Variables ต่อไปนี้บนโฮสต์ (ห้าม commit ไฟล์ `.env`):
+   - `DATABASE_URL` — Connection string ของ PostgreSQL
+   - `SESSION_SECRET` — ค่าสุ่มยาวอย่างน้อย 32 ตัวอักษร
+   - `ADMIN_USERNAME` — ชื่อผู้ใช้แอดมิน
+   - `ADMIN_PASSWORD_HASH` — bcrypt hash ของรหัสผ่าน
+   - `NODE_ENV=production`
+3. สร้าง bcrypt hash ในเครื่องด้วยคำสั่ง:
+   ```bash
+   npm install
+   node -e "console.log(require('bcryptjs').hashSync('รหัสผ่านของคุณ', 12))"
+   ```
+   นำผลลัพธ์ไปใส่ใน `ADMIN_PASSWORD_HASH` อย่าใช้รหัสผ่านตัวอย่างใน production
+4. ตั้ง Root Directory ของบริการโฮสต์เป็น `meow web`
+5. Build Command: `npm install`
+6. Start Command: `npm start`
+7. เมื่อเซิร์ฟเวอร์เริ่มทำงาน จะสร้างตารางสินค้า การตั้งค่า และ Session ให้อัตโนมัติ พร้อมเพิ่มสินค้าเริ่มต้นเฉพาะเมื่อฐานข้อมูลยังไม่มีสินค้า
+
+### API ที่ใช้
+| Method | Endpoint | สิทธิ์ |
+|---|---|---|
+| GET | `/api/bootstrap` | สาธารณะ (อ่านสินค้า/ตั้งค่า) |
+| GET | `/api/session` | ตรวจสอบ Session ปัจจุบัน |
+| POST | `/api/auth/login` | สาธารณะ + จำกัดจำนวนครั้ง |
+| POST | `/api/auth/logout` | Session ปัจจุบัน |
+| PUT | `/api/products` | แอดมินเท่านั้น |
+| PUT | `/api/settings` | แอดมินเท่านั้น |
+
+> หมายเหตุ: การเปลี่ยนแปลงนี้อยู่บน branch `feature/server-auth-cloud-db` และยังต้องตั้งค่า Cloud PostgreSQL กับ Environment Variables ในผู้ให้บริการโฮสต์ก่อนใช้งานจริง

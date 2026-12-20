@@ -485,7 +485,7 @@
     </div>
   </div>
 
-  <!-- Admin Verification (PIN Protection) Modal -->
+  <!-- Admin Verification (Server Authentication) Modal -->
   <div class="modal-overlay" id="adminAuthModal" onclick="if(event.target === this) AdminPortal.closeAuthModal()">
     <div class="modal-container pin-dialog" role="dialog" aria-modal="true">
       <button class="modal-close-btn" onclick="AdminPortal.closeAuthModal()" aria-label="Close authentication">
@@ -504,23 +504,22 @@
 
       <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--charcoal-900); margin-bottom: 0.3rem;">
         เข้าสู่ระบบจัดการร้านค้า</h3>
-      <p style="font-size: 0.82rem; color: var(--charcoal-500);">เฉพาะเจ้าของร้านเท่านั้น กรุณาระบุรหัส PIN 4 หลัก
-        (ค่าเริ่มต้นคือ 8888)</p>
+      <p style="font-size: 0.82rem; color: var(--charcoal-500);">เฉพาะผู้ดูแลระบบ กรุณาเข้าสู่ระบบด้วยบัญชีที่ตั้งค่าไว้บนเซิร์ฟเวอร์</p>
 
       <form onsubmit="event.preventDefault(); AdminPortal.verifyPin();">
-        <input type="password" id="adminPinInput" class="pin-input" maxlength="8" placeholder="••••" autocomplete="off"
-          autofocus>
+        <input type="text" id="adminUsernameInput" class="form-control" required placeholder="ชื่อผู้ใช้แอดมิน" autocomplete="username" style="margin-bottom: 0.6rem;">
+        <input type="password" id="adminPinInput" class="form-control" required placeholder="รหัสผ่าน" autocomplete="current-password" autofocus style="margin-bottom: 0.8rem;">
         <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 0.8rem;">
-          ยืนยันรหัส PIN
+          เข้าสู่ระบบ
         </button>
       </form>
     </div>
   </div>
 
   <!-- Admin Store Management Dashboard Modal -->
-  <div class="modal-overlay" id="adminDashboardModal" onclick="if(event.target === this) AdminPortal.closeAdmin()">
+  <div class="modal-overlay" id="adminDashboardModal" onclick="if(event.target === this && !AdminPortal.isAuthenticated && !AdminPortal.isProductFormLocked) AdminPortal.closeAdmin()">
     <div class="modal-container admin-modal-container" role="dialog" aria-modal="true">
-      <button class="modal-close-btn" onclick="AdminPortal.closeAdmin()" aria-label="Close admin dashboard">
+      <button class="modal-close-btn" onclick="if(!AdminPortal.isAuthenticated && !AdminPortal.isProductFormLocked) AdminPortal.closeAdmin(); else event.preventDefault()" aria-label="Close admin dashboard">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
@@ -822,7 +821,7 @@
               กรอกข้อมูลชิ้นงานวินเทจ 1-of-1 ให้ครบถ้วนเพื่อความน่าเชื่อถือและการตัดสินใจซื้อง่าย
             </p>
           </div>
-          <button type="button" class="btn-outline-pink" onclick="AdminPortal.switchTab('products')">
+          <button type="button" class="btn-outline-pink" onclick="AdminPortal.returnToProducts()">
             ← กลับไปหน้ารายการสินค้า
           </button>
         </div>
@@ -1119,17 +1118,14 @@
             <div class="form-section-header">
               <span class="form-section-num">🔐</span>
               <div>
-                <h4 class="form-section-title">ความปลอดภัย & รหัสผ่าน PIN แอดมิน</h4>
-                <p class="form-section-sub">รหัสผ่าน 4-8 หลัก สำหรับเปิดระบบหลังบ้านนี้</p>
+                <h4 class="form-section-title">ความปลอดภัยของบัญชีแอดมิน</h4>
+                <p class="form-section-sub">บัญชีและรหัสผ่านจัดเก็บเป็นตัวแปรลับบนเซิร์ฟเวอร์เท่านั้น</p>
               </div>
             </div>
 
             <div class="form-grid">
               <div class="form-group">
-                <label class="form-label" for="settingPin">รหัส PIN ปัจจุบัน (ค่าเริ่มต้น: 8888)</label>
-                <input type="text" id="settingPin" class="form-control" value="8888" maxlength="8"
-                  style="font-family: var(--font-mono); font-size: 1.1rem; letter-spacing: 0.2em;">
-                <span class="form-hint">แนะนำให้ตั้งรหัสที่จำง่ายแต่ปลอดภัย</span>
+                <span class="form-hint">เปลี่ยนชื่อผู้ใช้หรือรหัสผ่านได้จาก Environment Variables ของผู้ให้บริการโฮสต์ โดยใช้ ADMIN_USERNAME และ ADMIN_PASSWORD_HASH</span>
               </div>
             </div>
           </div>
