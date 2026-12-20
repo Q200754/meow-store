@@ -826,7 +826,7 @@
           </button>
         </div>
 
-        <form id="productForm" novalidate onsubmit="AdminPortal.saveProduct(event)">
+        <form id="productForm" onsubmit="AdminPortal.saveProduct(event)">
           <!-- CARD 1: Basic Info & Pricing -->
           <div class="form-section-card">
             <div class="form-section-header">
@@ -1050,7 +1050,7 @@
           <!-- Sticky Form Bottom Action Bar -->
           <div class="form-sticky-footer">
             <button type="button" class="btn-outline-pink" onclick="AdminPortal.switchTab('products')">ยกเลิก</button>
-            <button type="button" class="btn-primary" id="productFormSubmitBtn" onclick="AdminPortal.saveProduct(event)" style="padding: 0.65rem 1.75rem;">
+            <button type="submit" class="btn-primary" id="productFormSubmitBtn" style="padding: 0.65rem 1.75rem;">
               💾 บันทึกข้อมูลสินค้า
             </button>
           </div>
